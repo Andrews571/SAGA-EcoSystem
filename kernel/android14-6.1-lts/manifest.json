@@ -148,7 +148,7 @@
     ]
   },
   "susfs_ksunext": {
-    "good": "7c96c5b18c66f6a8f74dc4679ec6bc0a5f3188ef",
+    "good": "c6ebd6b7077e7496174d3ff1532d4f1623fd8d19",
     "bad": [
       "0ebf71210b07edb657ac3db0a27a785f0429dbcb",
       "3762989020192425c5733ce174d1b394fb71f90e",
@@ -158,15 +158,14 @@
       "f0d0acc5649c56187a8dfb6ac7d96e9b64bc4381"
     ],
     "verified": {
-      "run": "46204360692",
-      "at": "2026-11-29"
-    },
-    "candidate": {
-      "sha": "c6ebd6b7077e7496174d3ff1532d4f1623fd8d19",
+      "run": "48856210628",
+      "at": "2026-12-11",
+      "boot": "true",
       "tag": "gki-android14-6.1-dev@c6ebd6b",
-      "channel": "edge",
-      "run": "48220641316",
-      "at": "2026-12-09"
-    }
+      "channel": ""
+    },
+    "history": [
+      "7c96c5b18c66f6a8f74dc4679ec6bc0a5f3188ef"
+    ]
   }
 }
