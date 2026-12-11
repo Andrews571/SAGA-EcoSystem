@@ -71,7 +71,7 @@ jobs:
     name: "Sync ${{ inputs.android_version }}-${{ inputs.kernel_version }}-lts"
     runs-on: ubuntu-latest
     steps:
-      - name: "Checkout SAGA-Build"  # for kernel/catchup-resolutions/ — known-good conflict resolutions, see the merge step below
+      - name: "Checkout SAGA-EcoSystem"  # for kernel/catchup-resolutions/ — known-good conflict resolutions, see the merge step below
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -121,7 +121,7 @@ jobs:
           # never lands directly on the production branch — it goes to a
           # "-staging" branch instead, so a merge that turns out to have
           # subtle problems (something a green CI run doesn't catch) never
-          # touches what SAGA-Build actually builds from. Plain ACK
+          # touches what the SAGA-Build motor actually builds from. Plain ACK
           # fast-forward syncs (no stable tag) and adopt both still push
           # straight to the real branch — those aren't introducing new,
           # unvalidated content the way a raw stable-tag merge is.
@@ -467,7 +467,7 @@ jobs:
             done
 
             if [ -n "$UNRESOLVED" ]; then
-              echo "::error::Merge conflict catching up to ${IN_TARGET_STABLE_TAG} in file(s) with no known resolution:%0A$(echo -e "$UNRESOLVED")Resolve manually: git clone the repo, replicate these fetch steps, resolve conflicts locally, then push. Once confirmed working, consider adding the resolution to kernel/catchup-resolutions/${IN_TARGET_STABLE_TAG}/ in SAGA-Build for next time."
+              echo "::error::Merge conflict catching up to ${IN_TARGET_STABLE_TAG} in file(s) with no known resolution:%0A$(echo -e "$UNRESOLVED")Resolve manually: git clone the repo, replicate these fetch steps, resolve conflicts locally, then push. Once confirmed working, consider adding the resolution to kernel/catchup-resolutions/${IN_TARGET_STABLE_TAG}/ in SAGA-EcoSystem for next time."
               git merge --abort
               exit 1
             fi
