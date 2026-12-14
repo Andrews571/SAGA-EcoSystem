@@ -157,7 +157,13 @@
     },
     "history": [
       "8da1b1a82557713259cf3db221618b00d12fa1f5"
-    ]
+    ],
+    "suspect": {
+      "sha": "6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b",
+      "class": "kernel",
+      "run": "49405177808",
+      "at": "2026-12-14"
+    }
   },
   "susfs_ksunext": {
     "good": "c6ebd6b7077e7496174d3ff1532d4f1623fd8d19",
