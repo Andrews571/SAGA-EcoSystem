@@ -151,29 +151,23 @@
     }
   },
   "ksunext_susfs_fork": {
-    "good": "1751afeabd88ff811e0ab0f32e475e1dff342a82",
+    "good": "6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b",
     "bad": [
       "46768436ff35de01b1475a4ae6c19d6d4884abcf",
       "6ba3bf8faf8ea627d27ebd9af00a81738de71f5c",
       "b82928c4d15fd685c021c52dcfca0a08452a6a15"
     ],
     "verified": {
-      "run": "48856210628",
-      "at": "2026-12-11",
+      "run": "49419114519",
+      "at": "2026-12-14",
       "boot": "true",
-      "tag": "dev-susfs@1751afe",
+      "tag": "dev-susfs@6f53fa6",
       "channel": ""
     },
     "history": [
+      "1751afeabd88ff811e0ab0f32e475e1dff342a82",
       "8da1b1a82557713259cf3db221618b00d12fa1f5"
-    ],
-    "candidate": {
-      "sha": "6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b",
-      "tag": "dev-susfs@6f53fa6",
-      "channel": "edge",
-      "run": "49406782456",
-      "at": "2026-12-14"
-    }
+    ]
   },
   "susfs_ksunext": {
     "good": "c6ebd6b7077e7496174d3ff1532d4f1623fd8d19",
