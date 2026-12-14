@@ -31,6 +31,12 @@
     "verified": {
       "run": "46232497085",
       "at": "2026-11-29"
+    },
+    "suspect": {
+      "sha": "239e1e8871b8fcd51a6e5b3002e0ba522fdd99fb",
+      "class": "kernel",
+      "run": "49405177808",
+      "at": "2026-12-14"
     }
   },
   "susfs_resukisu": {
