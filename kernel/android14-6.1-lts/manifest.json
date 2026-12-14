@@ -184,6 +184,12 @@
     },
     "history": [
       "7c96c5b18c66f6a8f74dc4679ec6bc0a5f3188ef"
-    ]
+    ],
+    "suspect": {
+      "sha": "5dd098a227859da9c9ba8e739379f99e0ab3e1a2",
+      "class": "kernel",
+      "run": "49405177808",
+      "at": "2026-12-14"
+    }
   }
 }
