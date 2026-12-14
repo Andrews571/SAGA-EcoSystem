@@ -195,10 +195,11 @@
     "history": [
       "7c96c5b18c66f6a8f74dc4679ec6bc0a5f3188ef"
     ],
-    "suspect": {
+    "candidate": {
       "sha": "5dd098a227859da9c9ba8e739379f99e0ab3e1a2",
-      "class": "kernel",
-      "run": "49405177808",
+      "tag": "gki-android14-6.1-dev@5dd098a",
+      "channel": "edge",
+      "run": "49406782456",
       "at": "2026-12-14"
     }
   }
