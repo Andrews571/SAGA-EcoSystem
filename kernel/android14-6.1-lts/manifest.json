@@ -62,7 +62,13 @@
     },
     "history": [
       "795ea7abd1049927665d36935b546a13a9d04a4f"
-    ]
+    ],
+    "suspect": {
+      "sha": "fda3dab6d5a65fbd7e883760d49c311bdf8313d9",
+      "class": "kernel",
+      "run": "49405177808",
+      "at": "2026-12-14"
+    }
   },
   "sukisu": {
     "good": "0ca744a88835144c58d8256ebb32c279edabfcde",
