@@ -37,6 +37,17 @@ fi
 
 log "SAGA defconfig applied ✅"
 
+# DEBUG INFO OFF — o gki_defconfig liga CONFIG_DEBUG_INFO=y (+BTF). Os símbolos
+# de debug não vão no Image que o dispositivo bootа, mas incham (muito) a
+# representação IR que o LTO processa no link — no FULL isso sozinho pode
+# estourar a RAM do runner. Production kernels não precisam de debug info.
+# Mudança de config invalida o ccache afetado (esperado: 1 build fria).
+config --disable CONFIG_DEBUG_INFO
+config --disable CONFIG_DEBUG_INFO_BTF
+config --disable CONFIG_DEBUG_INFO_BTF_MODULES
+config --disable CONFIG_GDB_SCRIPTS
+log "Debug info: off (LTO diet) ✅"
+
 # DAMON_RECLAIM / DAMON_LRU_SORT are compiled in via the fragment above,
 # but each only activates through its own module_param ("enabled",
 # defaulting to false) — there's no Kconfig default for that, the kernel
