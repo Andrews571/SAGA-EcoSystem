@@ -142,10 +142,11 @@
     "history": [
       "f76b81f2a6bf98e4029cc0c823c054edbec29803"
     ],
-    "suspect": {
+    "candidate": {
       "sha": "fda3dab6d5a65fbd7e883760d49c311bdf8313d9",
-      "class": "kernel",
-      "run": "49405177808",
+      "tag": "gki-android14-6.1@fda3dab",
+      "channel": "edge",
+      "run": "49406782456",
       "at": "2026-12-14"
     }
   },
