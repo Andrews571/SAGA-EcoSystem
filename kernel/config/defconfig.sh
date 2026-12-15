@@ -38,15 +38,29 @@ fi
 log "SAGA defconfig applied ✅"
 
 # DEBUG INFO OFF — o gki_defconfig liga CONFIG_DEBUG_INFO=y (+BTF). Os símbolos
-# de debug não vão no Image que o dispositivo bootа, mas incham (muito) a
+# de debug não vão no Image que o dispositivo boota, mas incham (muito) a
 # representação IR que o LTO processa no link — no FULL isso sozinho pode
 # estourar a RAM do runner. Production kernels não precisam de debug info.
-# Mudança de config invalida o ccache afetado (esperado: 1 build fria).
 config --disable CONFIG_DEBUG_INFO
 config --disable CONFIG_DEBUG_INFO_BTF
 config --disable CONFIG_DEBUG_INFO_BTF_MODULES
 config --disable CONFIG_GDB_SCRIPTS
 log "Debug info: off (LTO diet) ✅"
+
+# pgo addon, generate mode: instrumented kernel. Counters are per-function CFG based (IR PGO), so a
+# profile taken without LTO stays valid for the LTO build; forcing NONE keeps the instrumented build
+# smaller/faster. CFI (KCFI) MUST stay on: vendor modules are built with KCFI and check a type hash at the
+# word before every indirect-call target; a kernel without CFI has no hash there -> BRK trap at the first
+# module indirect call (seen: mtk_syst_handler, bootloop). Needs debugfs to expose the profile.
+# (Nota: o generate liga DEBUG_FS; o DEBUG_INFO continua off — não interfere.)
+if [ "${PGO_MODE:-off}" = "generate" ]; then
+    config --disable CONFIG_LTO_CLANG_THIN
+    config --disable CONFIG_LTO_CLANG_FULL
+    config --enable  CONFIG_LTO_CLANG_NONE
+    config --enable  CONFIG_DEBUG_FS
+    config --enable  CONFIG_PGO_CLANG
+    log "PGO: generate — CONFIG_PGO_CLANG=y, DEBUG_FS=y, LTO off, CFI kept ✅"
+fi
 
 # DAMON_RECLAIM / DAMON_LRU_SORT are compiled in via the fragment above,
 # but each only activates through its own module_param ("enabled",
@@ -65,6 +79,23 @@ elif [ -z "$CURRENT_CMDLINE" ] || [ "$CURRENT_CMDLINE" = "undef" ]; then
 else
     config --set-str CONFIG_CMDLINE "${CURRENT_CMDLINE} ${DAMON_CMDLINE_EXTRA}"
     log "DAMON: reclaim+lru_sort enabled via CONFIG_CMDLINE ✅"
+fi
+
+# mega_port_test only: make TEO (6.12 version, installed by the addon) the cpuidle governor from boot.
+# On the POCO X7 the device otherwise boots on MediaTek's out-of-tree "lpm_gov_mhsp" (rating higher than teo),
+# so this is a deliberate behaviour change: cpuidle_register_governor() keeps the governor named in
+# cpuidle.governor= even when a higher-rated one registers later. If idle/battery gets worse, drop this block
+# (runtime A/B without flashing: echo lpm_gov_mhsp > /sys/devices/system/cpu/cpuidle/current_governor).
+if [ "${ADDON_PROFILE:-}" = "mega_port_test" ]; then
+    _CL=$(config --state CONFIG_CMDLINE 2>/dev/null | tr -d '"' || true)
+    if echo "$_CL" | grep -q "cpuidle.governor="; then
+        log "MPT: cpuidle.governor already in cmdline ✅"
+    elif [ -z "$_CL" ] || [ "$_CL" = "undef" ]; then
+        warn "MPT: CONFIG_CMDLINE state unknown — cpuidle.governor=teo NOT applied"
+    else
+        config --set-str CONFIG_CMDLINE "${_CL} cpuidle.governor=teo"
+        log "MPT: cpuidle.governor=teo added to CONFIG_CMDLINE ✅"
+    fi
 fi
 
 if [ "${LZ4KD_ENABLED:-false}" = "true" ]; then
