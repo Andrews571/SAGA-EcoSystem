@@ -161,7 +161,14 @@
     "history": [
       "1751afeabd88ff811e0ab0f32e475e1dff342a82",
       "8da1b1a82557713259cf3db221618b00d12fa1f5"
-    ]
+    ],
+    "candidate": {
+      "sha": "8f41fd04a15b639bdfe8424058631830a3635bf1",
+      "tag": "dev-susfs@8f41fd0",
+      "channel": "edge",
+      "run": "49458613568",
+      "at": "2026-12-15"
+    }
   },
   "susfs_ksunext": {
     "good": "5dd098a227859da9c9ba8e739379f99e0ab3e1a2",
