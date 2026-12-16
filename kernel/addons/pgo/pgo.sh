@@ -12,7 +12,9 @@
 #                           cat /sys/kernel/debug/pgo/vmlinux.profraw > /sdcard/vmlinux.profraw
 #   PGO_MODE=use          build normal otimizado com o perfil: todo kernel/pgo-profiles/*.profraw (ou
 #                         *.profraw.gz) e fundido com o llvm-profdata do clang do CI em vmlinux.profdata
-#                         e passado como -fprofile-use. Perfil de fonte/config diferente so perde
+#                         e passado como -fprofile-use. PGO_PROFILE_FILE escolhe um unico arquivo (relativo
+#                         a kernel/pgo-profiles/): um .profdata e usado direto; um .profraw[.gz] e fundido
+#                         em vmlinux.profdata antes. Perfil de fonte/config diferente so perde
 #                         precisao (funcoes sem match sao ignoradas), nao quebra o build.
 #   PGO_MODE=autofdo_use  build otimizado com perfil de amostragem (kernel/pgo-profiles/vmlinux.afdo,
 #                         formato LLVM sample profile) via -fprofile-sample-use.
@@ -48,7 +50,8 @@ done
 log "PGO: kernel/pgo files in place ✅"
 
 # 3) modo
-_pg_dir="${ROOT_DIR}/kernel/pgo-profiles"
+# Os perfis moram no EcoSystem (SAGA_PATCH_DIR), nao no motor (ROOT_DIR).
+_pg_dir="${SAGA_PATCH_DIR:-$ROOT_DIR}/kernel/pgo-profiles"
 _pg_clang_bin="${TOOL_CLANG_DIR:-}/bin"
 case "${PGO_MODE}" in
     generate)
@@ -57,30 +60,58 @@ case "${PGO_MODE}" in
     use)
         _pg_prof="${ROOT_DIR}/vmlinux.profdata"
         shopt -s nullglob
+        _pg_need_merge=""
+        _pg_tmp=""
+        _pg_in=()
         if [ -n "${PGO_PROFILE_FILE:-}" ]; then
             # explicit single profile (bisecting a bad profile): relative to kernel/pgo-profiles/
-            [ -f "${_pg_dir}/${PGO_PROFILE_FILE}" ] || error "PGO use: ${_pg_dir}/${PGO_PROFILE_FILE} nao existe."
-            cp "${_pg_dir}/${PGO_PROFILE_FILE}" "$_pg_prof"
-            log "PGO: use — ONLY ${PGO_PROFILE_FILE} (explicit)"
-            export KCFLAGS="${KCFLAGS:-} -fprofile-use=${_pg_prof} -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing"
-            cd "${ROOT_DIR}"; log "pgo integrated ✅"; return 0 2>/dev/null || exit 0
-        fi
-        _pg_raw=( "${_pg_dir}"/*.profraw "${_pg_dir}"/*.profraw.gz )
-        if [ -f "${_pg_dir}/vmlinux.profdata" ] && [ "${#_pg_raw[@]}" -eq 0 ]; then
-            # profile already merged (indexed) and nothing to add: use as is, no llvm-profdata needed
-            cp "${_pg_dir}/vmlinux.profdata" "$_pg_prof"
-            log "PGO: use — kernel/pgo-profiles/vmlinux.profdata (pre-merged)"
+            _pg_sel="${_pg_dir}/${PGO_PROFILE_FILE}"
+            [ -f "${_pg_sel}" ] || error "PGO use: ${_pg_sel} nao existe."
+            case "${_pg_sel}" in
+                *.profdata)
+                    # already merged/indexed by llvm-profdata: use as is, no llvm-profdata needed
+                    cp "${_pg_sel}" "$_pg_prof" || error "PGO use: falha ao copiar ${_pg_sel}."
+                    log "PGO: use — ONLY ${PGO_PROFILE_FILE} (explicit, pre-merged)"
+                    ;;
+                *.gz)
+                    _pg_need_merge=1
+                    _pg_tmp="$(mktemp -d)"
+                    _pg_out="${_pg_tmp}/$(basename "${_pg_sel%.gz}")"
+                    gzip -dc "${_pg_sel}" > "$_pg_out" || error "PGO use: gzip falhou em ${_pg_sel}."
+                    _pg_in=( "$_pg_out" )
+                    log "PGO: use — ONLY ${PGO_PROFILE_FILE} (explicit, raw: gerando profdata indexado)"
+                    ;;
+                *.profraw)
+                    _pg_need_merge=1
+                    _pg_in=( "${_pg_sel}" )
+                    log "PGO: use — ONLY ${PGO_PROFILE_FILE} (explicit, raw: gerando profdata indexado)"
+                    ;;
+                *)
+                    error "PGO use: ${PGO_PROFILE_FILE} nao e .profdata nem .profraw[.gz]."
+                    ;;
+            esac
         else
-            [ -f "${_pg_dir}/vmlinux.profdata" ] || [ "${#_pg_raw[@]}" -gt 0 ] || error "PGO use: nenhum kernel/pgo-profiles/vmlinux.profdata nem *.profraw[.gz] encontrado — gere um com PGO_MODE=generate primeiro."
-            _pg_tmp="$(mktemp -d)"; _pg_in=()
-            # an existing merged profile is merged together with every raw profile found
-            [ -f "${_pg_dir}/vmlinux.profdata" ] && _pg_in+=("${_pg_dir}/vmlinux.profdata")
-            for _r in "${_pg_raw[@]}"; do
-                case "$_r" in
-                    *.gz) gzip -dc "$_r" > "${_pg_tmp}/$(basename "${_r%.gz}")" ; _pg_in+=("${_pg_tmp}/$(basename "${_r%.gz}")") ;;
-                    *)    _pg_in+=("$_r") ;;
-                esac
-            done
+            _pg_raw=( "${_pg_dir}"/*.profraw "${_pg_dir}"/*.profraw.gz )
+            if [ -f "${_pg_dir}/vmlinux.profdata" ] && [ "${#_pg_raw[@]}" -eq 0 ]; then
+                # profile already merged (indexed) and nothing to add: use as is, no llvm-profdata needed
+                cp "${_pg_dir}/vmlinux.profdata" "$_pg_prof" || error "PGO use: falha ao copiar ${_pg_dir}/vmlinux.profdata."
+                log "PGO: use — kernel/pgo-profiles/vmlinux.profdata (pre-merged)"
+            else
+                [ -f "${_pg_dir}/vmlinux.profdata" ] || [ "${#_pg_raw[@]}" -gt 0 ] || error "PGO use: nenhum kernel/pgo-profiles/vmlinux.profdata nem *.profraw[.gz] encontrado — gere um com PGO_MODE=generate primeiro."
+                _pg_need_merge=1
+                _pg_tmp="$(mktemp -d)"
+                # an existing merged profile is merged together with every raw profile found
+                [ -f "${_pg_dir}/vmlinux.profdata" ] && _pg_in+=("${_pg_dir}/vmlinux.profdata")
+                for _r in "${_pg_raw[@]}"; do
+                    case "$_r" in
+                        *.gz) gzip -dc "$_r" > "${_pg_tmp}/$(basename "${_r%.gz}")" || error "PGO use: gzip falhou em ${_r}."; _pg_in+=("${_pg_tmp}/$(basename "${_r%.gz}")") ;;
+                        *)    _pg_in+=("$_r") ;;
+                    esac
+                done
+            fi
+        fi
+        if [ -n "$_pg_need_merge" ]; then
+            rm -f "$_pg_prof"
             # llvm-profdata must be at least as new as the compiler's raw profile version. Many CI
             # toolchains (e.g. Greenforce) ship none, and the runner's distro one is too old, so try the
             # toolchain's, then the system's, then build the one matching the compiler's LLVM revision.
@@ -98,16 +129,19 @@ case "${PGO_MODE}" in
                   && git remote add origin https://github.com/llvm/llvm-project.git \
                   && git fetch -q --depth 1 --filter=blob:none origin "$_pg_rev" \
                   && git checkout -q FETCH_HEAD ) || error "PGO: fetch of llvm-project ${_pg_rev} failed."
+                # FORCE_ON: perfis .profraw do clang 24 vem comprimidos com zlib; sem zlib o leitor
+                # rejeita o arquivo ("profile reader was built without zlib support").
                 ( cd "$_pg_llvm" && cmake -G Ninja llvm/llvm -B bld -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=host \
                     -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_DOCS=OFF \
-                    -DLLVM_ENABLE_ASSERTIONS=OFF > /dev/null \
-                  && ninja -C bld llvm-profdata > /dev/null ) || error "PGO: building llvm-profdata failed."
+                    -DLLVM_ENABLE_ASSERTIONS=OFF -DLLVM_ENABLE_ZLIB=FORCE_ON > /dev/null \
+                  && ninja -C bld llvm-profdata > /dev/null ) || error "PGO: building llvm-profdata failed (precisa de cmake, ninja, g++ e zlib1g-dev no runner)."
                 _pg_merge="${_pg_llvm}/bld/bin/llvm-profdata"
-                "$_pg_merge" merge --sparse -o "$_pg_prof" "${_pg_in[@]}" || error "PGO use: llvm-profdata merge failed."
+                "$_pg_merge" merge --sparse -o "$_pg_prof" "${_pg_in[@]}" || error "PGO use: llvm-profdata merge failed (${_pg_merge})."
             fi
-            rm -rf "$_pg_tmp"
+            [ -n "$_pg_tmp" ] && rm -rf "$_pg_tmp"
             log "PGO: use — ${#_pg_in[@]} perfil(is) fundido(s) com ${_pg_merge} ✅"
         fi
+        [ -s "$_pg_prof" ] || error "PGO use: ${_pg_prof} nao foi gerado."
         export KCFLAGS="${KCFLAGS:-} -fprofile-use=${_pg_prof} -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing"
         ;;
     autofdo_use)
