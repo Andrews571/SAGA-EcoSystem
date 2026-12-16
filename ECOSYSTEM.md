@@ -17,7 +17,7 @@ sincronização da fonte do kernel, ver abaixo). Ele é fonte de dados e patches
 | `kernel/catchup-resolutions/` | Correções de conflito do catch-up upstream | Motor (kernel-source sync) |
 | `kernel/android14-6.1-lts/` | Pin manifest (`manifest.json`) + PINS.md dos gerenciadores root | Motor + Pin Scout (leitura **e** escrita de pins) |
 | `kernel/branding.sh` | Identidade de branding da build | Motor (packaging) |
-| `kernel/pgo-profiles/` | Perfis PGO (binários .profdata) | Motor (só na branch de teste hoje) |
+| `kernel/pgo-profiles/` | Perfis PGO (`vmlinux.profdata` indexado + `alt/` alternativos; aceita `*.profraw[.gz]` e `vmlinux.afdo`) | Motor (addon `pgo`; `main` é a que o CI clona) |
 | `docs/` | Documentação técnica do kernel | Referência |
 | `.github/workflows/kernel-source.yml` | Catch-up upstream da fonte do kernel | Roda **aqui** no EcoSystem |
 | `.github/workflows/mirror-reference.yml` | Espelhamento de referência da fonte | Roda **aqui** no EcoSystem |
@@ -32,9 +32,9 @@ sincronização da fonte do kernel, ver abaixo). Ele é fonte de dados e patches
 ## Branches
 
 - `main` — linha estável.
-- `test-addons-profile-v2` — testes de perfis de addons/PGO (originou-se da
-  `test-addons-profile` do motor; carrega `kernel/pgo-profiles/` e os addons
-  de teste `pgo`/`mega_port_test`).
+- `test-addons-profile-v2` — rascunho dos testes de perfis de addons/PGO (originou-se da
+  `test-addons-profile` do motor). O CI **não** lê esta branch: clones do motor usam `main`.
+  Os addons `pgo`/`mega_port_test` e `kernel/pgo-profiles/` já estão na `main`.
 
 ## Regras
 
