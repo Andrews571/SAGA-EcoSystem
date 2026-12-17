@@ -125,10 +125,26 @@ case "${PGO_MODE}" in
                 [ -n "$_pg_rev" ] || error "PGO use: sem llvm-profdata compativel e nao deu para descobrir a revisao do LLVM do clang."
                 log "PGO: building llvm-profdata at llvm-project ${_pg_rev} (toolchain has none that can read the profile)..."
                 _pg_llvm="$(mktemp -d)"
-                ( cd "$_pg_llvm" && git init -q llvm && cd llvm \
-                  && git remote add origin https://github.com/llvm/llvm-project.git \
-                  && git fetch -q --depth 1 --filter=blob:none origin "$_pg_rev" \
-                  && git checkout -q FETCH_HEAD ) || error "PGO: fetch of llvm-project ${_pg_rev} failed."
+                # So o que o llvm-profdata precisa (llvm/, cmake/, third-party/): um checkout completo da
+                # arvore do llvm-project baixa ~1,8 GB de blobs e, com a rede do runner lenta, o git
+                # fetch morria ("curl 28 Operation too slow" / "bad pack header"). Sparse + retry.
+                _pg_cfg=(-c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=120)
+                if ! ( cd "$_pg_llvm" && git init -q llvm && cd llvm \
+                    && git remote add origin https://github.com/llvm/llvm-project.git \
+                    && _pg_ok=0 \
+                    && for _pg_try in 1 2 3; do \
+                         git "${_pg_cfg[@]}" fetch -q --depth 1 --filter=blob:none --no-tags origin "$_pg_rev" && _pg_ok=1 && break; \
+                         [ "$_pg_try" -lt 3 ] && { log "PGO: fetch do llvm-project falhou (tentativa ${_pg_try}/3), repetindo em $((_pg_try * 10))s..."; sleep $((_pg_try * 10)); }; \
+                       done; [ "$_pg_ok" = 1 ] \
+                    && git config core.sparseCheckout true \
+                    && git config core.sparseCheckoutCone false \
+                    && { printf '%s\n' '/*'; git ls-tree -d --name-only FETCH_HEAD | grep -vxE 'cmake|llvm|third-party' | awk '{print "!/" $0 "/"}'; printf '%s\n' '!/llvm/test/' '!/llvm/unittests/' '!/llvm/docs/' '!/llvm/examples/' '!/llvm/benchmarks/' '!/llvm/bindings/'; } > .git/info/sparse-checkout \
+                    && for _pg_try in 1 2 3; do \
+                         git "${_pg_cfg[@]}" read-tree -mu FETCH_HEAD && _pg_ok=1 && break; \
+                         [ "$_pg_try" -lt 3 ] && { log "PGO: checkout do llvm-project falhou (tentativa ${_pg_try}/3), repetindo em $((_pg_try * 10))s..."; sleep $((_pg_try * 10)); }; \
+                       done; [ "$_pg_ok" = 1 ] ); then
+                    error "PGO: fetch of llvm-project ${_pg_rev} failed."
+                fi
                 # FORCE_ON: perfis .profraw do clang 24 vem comprimidos com zlib; sem zlib o leitor
                 # rejeita o arquivo ("profile reader was built without zlib support").
                 ( cd "$_pg_llvm" && cmake -G Ninja llvm/llvm -B bld -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=host \
