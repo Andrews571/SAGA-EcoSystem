@@ -65,11 +65,12 @@
     "history": [
       "795ea7abd1049927665d36935b546a13a9d04a4f"
     ],
-    "suspect": {
-      "sha": "fda3dab6d5a65fbd7e883760d49c311bdf8313d9",
-      "class": "kernel",
-      "run": "49405177808",
-      "at": "2026-12-14"
+    "candidate": {
+      "sha": "3861d6ae36403d6bcc89187aaf81e6670e76a8e0",
+      "tag": "gki-android14-6.1@3861d6a",
+      "channel": "edge",
+      "run": "50167434547",
+      "at": "2026-12-17"
     }
   },
   "sukisu": {
