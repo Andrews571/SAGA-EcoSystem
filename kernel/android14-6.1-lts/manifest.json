@@ -142,7 +142,14 @@
     "history": [
       "84b95fd9aa1e653a8a876ccfb7ef47cff4e47586",
       "f76b81f2a6bf98e4029cc0c823c054edbec29803"
-    ]
+    ],
+    "candidate": {
+      "sha": "3861d6ae36403d6bcc89187aaf81e6670e76a8e0",
+      "tag": "gki-android14-6.1@3861d6a",
+      "channel": "edge",
+      "run": "50167434547",
+      "at": "2026-12-17"
+    }
   },
   "ksunext_susfs_fork": {
     "good": "8e0a85902089c13685f1f99a8753a0c8398221d9",
