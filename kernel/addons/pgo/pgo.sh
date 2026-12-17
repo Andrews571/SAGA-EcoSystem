@@ -125,7 +125,8 @@ case "${PGO_MODE}" in
                 [ -n "$_pg_rev" ] || error "PGO use: sem llvm-profdata compativel e nao deu para descobrir a revisao do LLVM do clang."
                 log "PGO: building llvm-profdata at llvm-project ${_pg_rev} (toolchain has none that can read the profile)..."
                 _pg_llvm="$(mktemp -d)"
-                # So o que o llvm-profdata precisa (llvm/, cmake/, third-party/): um checkout completo da
+                # So o que o llvm-profdata precisa (llvm/, cmake/, third-party/ e libc/ — llvm/lib/Support
+                # inclui shared/math.h do libc e o CMake raiz exige a pasta libc): um checkout completo da
                 # arvore do llvm-project baixa ~1,8 GB de blobs e, com a rede do runner lenta, o git
                 # fetch morria ("curl 28 Operation too slow" / "bad pack header"). Sparse + retry.
                 _pg_cfg=(-c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=120)
@@ -138,7 +139,7 @@ case "${PGO_MODE}" in
                        done; [ "$_pg_ok" = 1 ] \
                     && git config core.sparseCheckout true \
                     && git config core.sparseCheckoutCone false \
-                    && { printf '%s\n' '/*'; git ls-tree -d --name-only FETCH_HEAD | grep -vxE 'cmake|llvm|third-party' | awk '{print "!/" $0 "/"}'; printf '%s\n' '!/llvm/test/' '!/llvm/unittests/' '!/llvm/docs/' '!/llvm/examples/' '!/llvm/benchmarks/' '!/llvm/bindings/'; } > .git/info/sparse-checkout \
+                    && { printf '%s\n' '/*'; git ls-tree -d --name-only FETCH_HEAD | grep -vxE 'cmake|llvm|third-party|libc' | awk '{print "!/" $0 "/"}'; printf '%s\n' '!/llvm/test/' '!/llvm/unittests/' '!/llvm/docs/' '!/llvm/examples/' '!/llvm/benchmarks/' '!/llvm/bindings/' '!/libc/test/' '!/libc/docs/' '!/libc/benchmarks/' '!/libc/fuzzing/' '!/libc/examples/'; } > .git/info/sparse-checkout \
                     && for _pg_try in 1 2 3; do \
                          git "${_pg_cfg[@]}" read-tree -mu FETCH_HEAD && _pg_ok=1 && break; \
                          [ "$_pg_try" -lt 3 ] && { log "PGO: checkout do llvm-project falhou (tentativa ${_pg_try}/3), repetindo em $((_pg_try * 10))s..."; sleep $((_pg_try * 10)); }; \
