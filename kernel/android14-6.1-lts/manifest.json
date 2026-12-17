@@ -145,31 +145,24 @@
     ]
   },
   "ksunext_susfs_fork": {
-    "good": "8f41fd04a15b639bdfe8424058631830a3635bf1",
+    "good": "8e0a85902089c13685f1f99a8753a0c8398221d9",
     "bad": [
       "46768436ff35de01b1475a4ae6c19d6d4884abcf",
       "6ba3bf8faf8ea627d27ebd9af00a81738de71f5c",
       "b82928c4d15fd685c021c52dcfca0a08452a6a15"
     ],
     "verified": {
-      "run": "49465201865",
-      "at": "2026-12-15",
-      "boot": "true",
-      "tag": "dev-susfs@8f41fd0",
-      "channel": ""
+      "run": "49753556014",
+      "at": "2026-12-16",
+      "tag": "dev-susfs@8e0a859",
+      "channel": "edge"
     },
     "history": [
       "1751afeabd88ff811e0ab0f32e475e1dff342a82",
       "6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b",
-      "8da1b1a82557713259cf3db221618b00d12fa1f5"
-    ],
-    "candidate": {
-      "sha": "8e0a85902089c13685f1f99a8753a0c8398221d9",
-      "tag": "dev-susfs@8e0a859",
-      "channel": "edge",
-      "run": "49753556014",
-      "at": "2026-12-16"
-    }
+      "8da1b1a82557713259cf3db221618b00d12fa1f5",
+      "8f41fd04a15b639bdfe8424058631830a3635bf1"
+    ]
   },
   "susfs_ksunext": {
     "good": "5dd098a227859da9c9ba8e739379f99e0ab3e1a2",
