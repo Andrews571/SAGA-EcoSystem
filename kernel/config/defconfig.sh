@@ -37,11 +37,22 @@ fi
 
 log "SAGA defconfig applied ✅"
 
+# DEBUG INFO OFF — o gki_defconfig liga CONFIG_DEBUG_INFO=y (+BTF). Os símbolos
+# de debug não vão no Image que o dispositivo boota, mas incham (muito) a
+# representação IR que o LTO processa no link — no FULL isso sozinho pode
+# estourar a RAM do runner. Production kernels não precisam de debug info.
+config --disable CONFIG_DEBUG_INFO
+config --disable CONFIG_DEBUG_INFO_BTF
+config --disable CONFIG_DEBUG_INFO_BTF_MODULES
+config --disable CONFIG_GDB_SCRIPTS
+log "Debug info: off (LTO diet) ✅"
+
 # pgo addon, generate mode: instrumented kernel. Counters are per-function CFG based (IR PGO), so a
 # profile taken without LTO stays valid for the LTO build; forcing NONE keeps the instrumented build
 # smaller/faster. CFI (KCFI) MUST stay on: vendor modules are built with KCFI and check a type hash at the
 # word before every indirect-call target; a kernel without CFI has no hash there -> BRK trap at the first
 # module indirect call (seen: mtk_syst_handler, bootloop). Needs debugfs to expose the profile.
+# (Nota: o generate liga DEBUG_FS; o DEBUG_INFO continua off — não interfere.)
 if [ "${PGO_MODE:-off}" = "generate" ]; then
     config --disable CONFIG_LTO_CLANG_THIN
     config --disable CONFIG_LTO_CLANG_FULL

@@ -9,4 +9,4 @@ track_ref=
 track_path=
 seen=
 seen_at=
-notes=kernel/pgo (Wendling/Tolvanen, via arvores ACK/openEuler) adaptado ao 6.1 + raw profile v8/v9/v10; modos generate/use/autofdo_use via input pgo_mode; ver docs/PGO.md
+notes=kernel/pgo (Wendling/Tolvanen, via arvores ACK/openEuler) adaptado ao 6.1 + raw profile v8/v9/v10/v11; modos generate/use/autofdo_use via input pgo_mode; pgo_profile aceita .profdata ou .profraw[.gz]; ver docs/PGO.md
