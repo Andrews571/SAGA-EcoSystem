@@ -17,7 +17,7 @@ sincronização da fonte do kernel, ver abaixo). Ele é fonte de dados e patches
 | `kernel/catchup-resolutions/` | Correções de conflito do catch-up upstream | Motor (kernel-source sync) |
 | `kernel/android14-6.1-lts/` | Pin manifest (`manifest.json`) + PINS.md dos gerenciadores root | Motor + Pin Scout (leitura **e** escrita de pins) |
 | `kernel/branding.sh` | Identidade de branding da build | Motor (packaging) |
-| `kernel/pgo-profiles/` | Perfis PGO (`vmlinux.profdata` indexado + `alt/` alternativos; aceita `*.profraw[.gz]` e `vmlinux.afdo`) | Motor (addon `pgo`; `main` é a que o CI clona) |
+| `kernel/pgo-profiles/` | Perfis PGO (`vmlinux.profdata` indexado + `alt/` alternativos + `vmlinux.profraw`; aceita `*.profraw[.gz]` e `vmlinux.afdo`) | Motor (addon `pgo`; a branch do EcoSystem usada é a homônima da branch do motor: build pela `test-addons-profile-v2` do motor lê esta branch; build pela `main` lê a `main`) |
 | `docs/` | Documentação técnica do kernel | Referência |
 | `.github/workflows/kernel-source.yml` | Catch-up upstream da fonte do kernel | Roda **aqui** no EcoSystem |
 | `.github/workflows/mirror-reference.yml` | Espelhamento de referência da fonte | Roda **aqui** no EcoSystem |
@@ -31,10 +31,12 @@ sincronização da fonte do kernel, ver abaixo). Ele é fonte de dados e patches
 
 ## Branches
 
-- `main` — linha estável.
-- `test-addons-profile-v2` — rascunho dos testes de perfis de addons/PGO (originou-se da
-  `test-addons-profile` do motor). O CI **não** lê esta branch: clones do motor usam `main`.
-  Os addons `pgo`/`mega_port_test` e `kernel/pgo-profiles/` já estão na `main`.
+- `main` — linha estável, usada por builds disparados pela `main` (ou qualquer branch que não
+  seja a `test-addons-profile-v2`) do motor. Contém tudo que estava na `test-addons-profile-v2`,
+  inclusive o perfil cru `kernel/pgo-profiles/vmlinux.profraw` (10,2 MB; coletado no aparelho e
+  ainda sem `.profdata` indexado).
+- `test-addons-profile-v2` — mantida por enquanto; tem o mesmo conteúdo da `main`. O CI a usa só
+  em builds disparados pela branch homônima do motor (env `ECOSYSTEM_REF` do `build.yml`).
 
 ## Regras
 

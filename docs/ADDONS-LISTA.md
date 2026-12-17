@@ -8,12 +8,12 @@
 
 | Addon | O que faz | Modo | Origem | Licença | Vigiado |
 |---|---|---|---|---|---|
-| `adios-clutch` | Variante experimental do ADIOS; exclusiva com o addon adios | local | SAGA | GPL-2.0 | — |
 | `adios` | ADIOS: escalonador de I/O adaptativo por deadline (firelzrd) | vendored-patch | [firelzrd/adios](https://github.com/firelzrd/adios) | GPL-2.0 | branch `HEAD` |
+| `adios-clutch` | Variante experimental do ADIOS; exclusiva com o addon adios | local | SAGA | GPL-2.0 | — |
 | `bbg` | BBG: LSM Baseband Guard | fetch-latest | [vc-teahouse/Baseband-guard](https://github.com/vc-teahouse/Baseband-guard) | GPL-2.0 | caminho `setup.sh` |
 | `bbrv3` | BBRv3: controle de congestionamento TCP (backport de fatalcoder524) | fetch-latest | [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches) | ? | caminho `common/bbrv3` |
-| `bore-warp` | BORE-WARP: extensão do BORE com preempção limitada (SAGA) | local | SAGA | ? | — |
 | `bore` | BORE: escalonador de CPU orientado a bursts (firelzrd) | vendored-patch | [firelzrd/bore-scheduler](https://github.com/firelzrd/bore-scheduler) | GPL-2.0 | branch `HEAD` |
+| `bore-warp` | BORE-WARP: extensão do BORE com preempção limitada (SAGA) | local | SAGA | ? | — |
 | `cc-governor` | CC Governor (Cerebral Clutch): governor conservador (SAGA) | local | SAGA | GPL-2.0 | — |
 | `clutch-signals` | Ponte neutra de sinais entre ADIOS (I/O) e CC governor (CPU) (SAGA) | local | SAGA | GPL-2.0 | — |
 | `droidspaces` | Droidspaces: suporte a runtime de containers LXC | local | [ravindu644/Droidspaces-OSS](https://github.com/ravindu644/Droidspaces-OSS) | GPL-3.0 | — |
@@ -23,9 +23,11 @@
 | `le9uo` | le9uo: proteção do working set de memória | vendored-patch | [firelzrd/le9uo](https://github.com/firelzrd/le9uo) | GPL-2.0 | branch `HEAD` |
 | `lz4kd` | LZ4KD: backends lz4k/lz4kd para zram | fetch-latest | [SukiSU-Ultra/SukiSU_patch](https://github.com/SukiSU-Ultra/SukiSU_patch) | ? | caminho `other/zram` |
 | `lz4zstd` | LZ4 1.10.0 + ZSTD 1.5.7 para zram | fetch-latest | [mrcxlinux/kernel_patches](https://github.com/mrcxlinux/kernel_patches) | ? | caminho `zram` |
+| `mega_port_test` | Pacote de backports/fixes pos-6.1 (sched, mm, binder, rcu...) incluido no preset Malachite_Addons (aplicado por ultimo na cadeia) | local | SAGA | GPL-2.0 | — |
 | `mglru` | MGLRU v2.1 (liga 90 s apos o boot, ignora o echo 0 da ROM) + backports PSI/rmap, patch unico | local | SAGA | ? | — |
 | `nomount` | NoMount: framework de injeção de caminhos VFS (beta) | git-clone | [maxsteeel/nomount](https://github.com/maxsteeel/nomount) | GPL-3.0 | branch `HEAD` |
 | `ntsync` | NTSync: primitivas de sincronização NT no kernel (Wine/Winlator) | fetch-latest | [WildKernels/kernel_patches](https://github.com/WildKernels/kernel_patches) | ? | caminho `common/ntsync` |
+| `pgo` | Suporte a gerar/gravar perfis PGO (instrumentado, /sys/kernel/debug/pgo) e usar PGO/AutoFDO no build | local | SAGA | GPL-2.0 | — |
 | `pm-wakelock-blocker` | Bloqueador de wakelock nomeado (SAGA) | local | SAGA | ? | — |
 | `reflex` | REFLEX: governor de cpufreq (reescrita do SAGA) | local | SAGA | GPL-2.0 | — |
 | `rekernel` | Re:Kernel: servidor Netlink para eventos de Binder/sinais | vendored-patch | [Sakion-Team/Re-Kernel](https://github.com/Sakion-Team/Re-Kernel) | GPL-2.0 | branch `HEAD` |
