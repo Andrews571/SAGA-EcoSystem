@@ -170,7 +170,14 @@
       "6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b",
       "8da1b1a82557713259cf3db221618b00d12fa1f5",
       "8f41fd04a15b639bdfe8424058631830a3635bf1"
-    ]
+    ],
+    "candidate": {
+      "sha": "be2360ddc61165c1ddb340c1e2354488b14d9b6b",
+      "tag": "dev-susfs@be2360d",
+      "channel": "edge",
+      "run": "50295247067",
+      "at": "2026-12-18"
+    }
   },
   "susfs_ksunext": {
     "good": "5dd098a227859da9c9ba8e739379f99e0ab3e1a2",
