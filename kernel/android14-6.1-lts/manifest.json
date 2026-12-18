@@ -201,11 +201,11 @@
       "c6ebd6b7077e7496174d3ff1532d4f1623fd8d19"
     ],
     "candidate": {
-      "sha": "2a35334b3af665f6f98fb1246cd9f70dd810e12d",
-      "tag": "gki-android14-6.1-dev@2a35334",
+      "sha": "11a98915f8273cc5f4e2e680b791db7886432551",
+      "tag": "gki-android14-6.1-dev@11a9891",
       "channel": "edge",
-      "run": "50167434547",
-      "at": "2026-12-17"
+      "run": "50295247067",
+      "at": "2026-12-18"
     }
   }
 }
