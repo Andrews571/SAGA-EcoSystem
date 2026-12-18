@@ -66,11 +66,11 @@
       "795ea7abd1049927665d36935b546a13a9d04a4f"
     ],
     "candidate": {
-      "sha": "3861d6ae36403d6bcc89187aaf81e6670e76a8e0",
-      "tag": "gki-android14-6.1@3861d6a",
+      "sha": "a660a45bb3c41394d62a91b505e003f0ee6c59f5",
+      "tag": "gki-android14-6.1@a660a45",
       "channel": "edge",
-      "run": "50167434547",
-      "at": "2026-12-17"
+      "run": "50295247067",
+      "at": "2026-12-18"
     }
   },
   "sukisu": {
