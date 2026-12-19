@@ -33,11 +33,12 @@
       "run": "46232497085",
       "at": "2026-11-29"
     },
-    "suspect": {
-      "sha": "239e1e8871b8fcd51a6e5b3002e0ba522fdd99fb",
-      "class": "kernel",
-      "run": "49405177808",
-      "at": "2026-12-14"
+    "candidate": {
+      "sha": "07ca95c7633ef9eacdad4690c25487610b5720ef",
+      "tag": "main@07ca95c (sem release estável)",
+      "channel": "edge",
+      "run": "50483775845",
+      "at": "2026-12-19"
     }
   },
   "susfs_resukisu": {
