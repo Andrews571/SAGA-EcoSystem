@@ -173,10 +173,10 @@
       "8f41fd04a15b639bdfe8424058631830a3635bf1"
     ],
     "candidate": {
-      "sha": "4edd2d722937bf1f348c26680feb4102991e0408",
-      "tag": "dev-susfs@4edd2d7",
+      "sha": "5b49b47f79f426fd0e15f1645753de3bc38404bb",
+      "tag": "dev-susfs@5b49b47",
       "channel": "edge",
-      "run": "52112124637",
+      "run": "52178293519",
       "at": "2026-12-27"
     }
   },
