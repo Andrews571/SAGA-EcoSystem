@@ -67,10 +67,10 @@
       "795ea7abd1049927665d36935b546a13a9d04a4f"
     ],
     "candidate": {
-      "sha": "8e40074a7961d44c71500c46957352da448a2030",
-      "tag": "gki-android14-6.1@8e40074",
+      "sha": "c18c45ccfdd8a76ede27b30788dbc2b4289d5500",
+      "tag": "gki-android14-6.1@c18c45c",
       "channel": "edge",
-      "run": "52427462295",
+      "run": "52545891864",
       "at": "2026-12-29"
     }
   },
