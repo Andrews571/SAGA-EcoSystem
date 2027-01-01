@@ -173,11 +173,11 @@
       "8f41fd04a15b639bdfe8424058631830a3635bf1"
     ],
     "candidate": {
-      "sha": "ceae9f88365e3e9dd6f9089cc6d437c0360b92d3",
-      "tag": "dev-susfs@ceae9f8",
+      "sha": "0819f71ccb62bb0c394d55eb03129aadae5f2928",
+      "tag": "dev-susfs@0819f71",
       "channel": "edge",
-      "run": "53055138805",
-      "at": "2026-12-31"
+      "run": "53189745376",
+      "at": "2027-01-01"
     }
   },
   "susfs_ksunext": {
